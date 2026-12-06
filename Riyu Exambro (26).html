@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Riyu Exambro</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Pengunci mutlak agar overlay/modal tertutup tidak pernah memblokir sentuhan */
+    .hidden-layer {
+      display: none !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+      z-index: -1 !important;
+    }
+
+    /* ==================== 1. HALAMAN UTAMA ==================== */
+    #home-screen {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .main-header {
+      width: 100%;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+      letter-spacing: -0.25px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background-color: #F1F5F9;
+      transform: scale(0.92);
+    }
+
+    .home-center {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 24px 64px 24px;
+    }
+
+    .url-box {
+      width: 100%;
+      height: 52px;
+      border: 1.5px solid #64748B;
+      border-radius: 8px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      background-color: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .url-box:focus-within {
+      border-color: #1976D2;
+      box-shadow: 0 0 0 1px #1976D2;
+    }
+
+    .url-box.input-error {
+      border-color: #DC2626 !important;
+      box-shadow: 0 0 0 1px #DC2626 !important;
+      animation: shakeX 0.34s ease-in-out;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .url-error-msg {
+      color: #DC2626;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 7px;
+      margin-left: 2px;
+    }
+
+    #url-input, #qr-maker-input {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 16px;
+      color: #0F172A;
+      padding-right: 8px;
+    }
+
+    #url-input::placeholder, #qr-maker-input::placeholder {
+      color: #64748B;
+    }
+
+    .camera-trigger-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      margin-right: -4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .camera-trigger-btn:active {
+      background-color: #F1F5F9;
+      transform: scale(0.92);
+    }
+
+    .btn-primary-blue {
+      width: 100%;
+      height: 48px;
+      background-color: #1976D2;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      border-radius: 6px;
+      border: none;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .btn-primary-blue:active {
+      background-color: #0D47A1;
+      transform: scale(0.99);
+    }
+
+    #btn-access-url {
+      margin-top: 18px;
+    }
+
+    #btn-join-code {
+      margin-top: 16px;
+      gap: 10px;
+    }
+
+    /* ==================== 2. OVERLAY SCREEN UMUM ==================== */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background-color: #FFFFFF;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .subpage-appbar {
+      width: 100%;
+      height: 56px;
+      padding: 0 16px;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .appbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .subpage-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    /* ==================== 3. RIWAYAT ==================== */
+    #history-list {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      background-color: #FFFFFF;
+    }
+
+    .history-empty {
+      width: 100%;
+      height: 65%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #94A3B8;
+      font-size: 15px;
+    }
+
+    .history-row {
+      width: 100%;
+      padding: 15px 18px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: #FFFFFF;
+    }
+
+    .history-row:active {
+      background-color: #F8FAFC;
+    }
+
+    .history-url-btn {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 2px 0;
+    }
+
+    .history-url-text {
+      display: block;
+      width: 100%;
+      font-size: 16px;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-eye-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      margin-right: -4px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-eye-btn:active {
+      background-color: #F1F5F9;
+    }
+
+    /* ==================== 4. BUAT QR ==================== */
+    .qr-maker-body {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 20px 32px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qr-maker-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 22px;
+    }
+
+    #btn-generate-qr {
+      margin-top: 16px;
+    }
+
+    #generated-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 28px;
+    }
+
+    .qr-card {
+      padding: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #qr-output-canvas {
+      width: 210px;
+      height: 210px;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .qr-badge {
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1976D2;
+      background-color: #EFF6FF;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    #generated-qr-label {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748B;
+      text-align: center;
+      word-break: break-all;
+      max-width: 300px;
+    }
+
+    .btn-outline-blue {
+      margin-top: 16px;
+      height: 44px;
+      padding: 0 22px;
+      border: 1.5px solid #1976D2;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #1976D2;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-outline-blue:active {
+      background-color: #EFF6FF;
+    }
+
+    /* ==================== 5. SCAN QR-CODE (KAMERA LIVE) ==================== */
+    .scanner-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    #camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-mirror {
+      transform: scaleX(-1);
+    }
+
+    .camera-normal {
+      transform: scaleX(1);
+    }
+
+    .scanner-controls {
+      position: absolute;
+      right: 20px;
+      bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 15;
+    }
+
+    .cam-fab-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      border: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .cam-fab-btn:active {
+      transform: scale(0.92);
+    }
+
+    .cam-fab-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    #camera-error-panel {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 25;
+    }
+
+    .cam-err-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .cam-err-desc {
+      font-size: 14px;
+      color: #CBD5E1;
+      line-height: 1.5;
+      max-width: 320px;
+      margin-bottom: 22px;
+    }
+
+    .cam-err-actions {
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-cam-secondary {
+      width: 100%;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ==================== 6. MODE UJIAN ==================== */
+    .exam-topbar {
+      width: 100%;
+      height: 56px;
+      padding: 0 18px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .exam-brand {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .exam-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .exam-status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-exam-exit-icon {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      margin-right: -4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #0F172A;
+    }
+
+    .btn-exam-exit-icon:active {
+      background-color: #F1F5F9;
+      transform: scale(0.92);
+    }
+
+    .exam-frame-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-color: #F8FAFC;
+      overflow: hidden;
+    }
+
+    #exam-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background-color: #FFFFFF;
+    }
+
+    #iframe-fallback-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background-color: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      z-index: 20;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-open-external {
+      background-color: #1976D2;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-dismiss-bar {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-size: 16px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 7. MODAL & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background-color: rgba(15, 23, 42, 0.5);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid #64748B;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #0F172A;
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    .modal-input:focus {
+      border-color: #1976D2;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-modal-cancel {
+      flex: 1;
+      height: 42px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-modal-confirm {
+      flex: 1;
+      height: 42px;
+      border-radius: 6px;
+      border: none;
+      background: #1976D2;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-modal-danger {
+      flex: 1;
+      height: 42px;
+      border-radius: 6px;
+      border: none;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .detail-url-box {
+      padding: 12px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12.5px;
+      color: #0F172A;
+      word-break: break-all;
+      margin-bottom: 16px;
+      user-select: all;
+    }
+
+    #toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 11000;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden-input {
+      display: none !important;
+    }
+
+    /* ==================== 8. IKLAN INTERSTITIAL ROTASI ==================== */
+    #screen-ad {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background-color: #000000;
+      z-index: 10500;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #FFFFFF;
+    }
+
+    .ad-top-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 12px 14px 16px 14px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.28);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #FFFFFF;
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+
+    .ad-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ad-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ad-mute-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .ad-mute-btn:active {
+      transform: scale(0.92);
+    }
+
+    .ad-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ad-dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #FACC15;
+    }
+
+    .ad-close-btn {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #CBD5E1;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .ad-close-btn.is-ready {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border-color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .ad-close-btn.is-ready:active {
+      transform: scale(0.94);
+    }
+
+    .ad-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-custom-media {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #000000;
+    }
+
+    .ad-bottom-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .ad-upload-mini-btn {
+      pointer-events: auto;
+      background-color: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ad-slot-label {
+      background-color: rgba(15, 23, 42, 0.65);
+      color: #CBD5E1;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Iklan 1: Beng-Beng Maxx (10 Detik) */
+    .ad-bengbeng {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #DC2626 0%, #7F1D1D 70%, #450A0A 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bb-blur-top, .bb-blur-bottom {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: blur(8px);
+      opacity: 0.55;
+      transform: scale(1.15);
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0 12px;
+      user-select: none;
+    }
+
+    .bb-center-band {
+      width: 100%;
+      min-height: 240px;
+      padding: 24px 18px;
+      background: linear-gradient(135deg, #991B1B 0%, #B91C1C 50%, #7F1D1D 100%);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .bb-scene {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: adPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bb-scene.active {
+      display: flex;
+    }
+
+    .bb-logo-pill {
+      background: #DC2626;
+      border: 4px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 10px 28px;
+      font-size: 36px;
+      font-weight: 900;
+      font-style: italic;
+      color: #FFFFFF;
+      text-shadow: 0 3px 0 #7F1D1D;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transform: rotate(-3deg);
+    }
+
+    .bb-big-word {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FACC15;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      letter-spacing: 1px;
+      line-height: 1.05;
+    }
+
+    .bb-sub-word {
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FEF3C7;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    .bb-pack-card {
+      background: linear-gradient(90deg, #FACC15 0%, #EF4444 45%, #78350F 100%);
+      border: 3px solid #FEF08A;
+      border-radius: 16px;
+      padding: 14px 22px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+      transform: rotate(-2deg);
+    }
+
+    .bb-pack-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 2px 2px 0 #991B1B;
+    }
+
+    .bb-pack-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FEF08A;
+      letter-spacing: 1px;
+    }
+
+    .bb-4-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .bb-4-item {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FEF08A;
+    }
+
+    /* Iklan 2: Burger King Super Hemat (15 Detik) */
+    .ad-bk {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 65%, #FDE68A 100%);
+      color: #451A03;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 66px 16px 56px 16px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .bk-top-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bk-logo-bun {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: #F59E0B;
+      border: 3px solid #D97706;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      color: #DC2626;
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.25);
+    }
+
+    .bk-headline {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #502314;
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .bk-price-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .bk-ten {
+      font-size: 54px;
+      font-weight: 900;
+      color: #F59E0B;
+      -webkit-text-stroke: 2px #502314;
+      line-height: 0.95;
+    }
+
+    .bk-rban {
+      font-size: 16px;
+      font-weight: 900;
+      color: #502314;
+      text-align: left;
+      line-height: 1.1;
+    }
+
+    .bk-badge-red {
+      background-color: #DC2626;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transform: rotate(6deg);
+    }
+
+    .bk-stage-card {
+      flex: 1;
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .bk-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bk-menu-item {
+      background: #FFFFFF;
+      border: 1.5px solid #FDE68A;
+      border-radius: 12px;
+      padding: 9px 8px;
+      box-shadow: 0 3px 8px rgba(80, 35, 20, 0.08);
+    }
+
+    .bk-emoji {
+      font-size: 30px;
+      line-height: 1.1;
+    }
+
+    .bk-item-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #502314;
+      margin-top: 3px;
+    }
+
+    .bk-item-price {
+      font-size: 14px;
+      font-weight: 900;
+      color: #DC2626;
+      margin-top: 2px;
+    }
+
+    .bk-spotlight {
+      background: #FFFFFF;
+      border: 2.5px solid #F59E0B;
+      border-radius: 20px;
+      padding: 22px 20px;
+      width: 100%;
+      box-shadow: 0 10px 26px rgba(80, 35, 20, 0.14);
+      animation: adPopIn 0.35s ease;
+    }
+
+    .bk-spotlight-emoji {
+      font-size: 76px;
+      line-height: 1.1;
+    }
+
+    .bk-spotlight-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #502314;
+      margin-top: 8px;
+    }
+
+    .bk-spotlight-price {
+      font-size: 26px;
+      font-weight: 900;
+      color: #DC2626;
+      margin-top: 4px;
+    }
+
+    .bk-footer-note {
+      font-size: 10px;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    /* Iklan 3: Poster Sprite (5 Detik) */
+    .ad-sprite {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 72% 45%, #4ADE80 0%, #16A34A 42%, #065F46 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 68px 20px 58px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sp-yellow-slash {
+      position: absolute;
+      right: -30px;
+      top: 34%;
+      width: 220px;
+      height: 150px;
+      background-color: #FACC15;
+      transform: rotate(-16deg);
+      border-radius: 18px;
+      opacity: 0.92;
+      z-index: 1;
+    }
+
+    .sp-top-tags {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 3;
+    }
+
+    .sp-tag-yellow {
+      background-color: #FACC15;
+      color: #064E3B;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 6px;
+      transform: rotate(-4deg);
+    }
+
+    .sp-tag-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      background: rgba(6, 78, 59, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .sp-main-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 3;
+      margin: auto 0;
+    }
+
+    .sp-copy-col {
+      flex: 1.25;
+      text-align: left;
+    }
+
+    .sp-headline {
+      font-size: 31px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.02;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .sp-headline span {
+      color: #FACC15;
+    }
+
+    .sp-sub {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ECFDF5;
+    }
+
+    .sp-bullets {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sp-bullet-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .sp-bullet-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .sp-bottle-col {
+      flex: 0.85;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-bottle-mock {
+      width: 82px;
+      height: 215px;
+      border-radius: 26px 26px 16px 16px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(167, 243, 208, 0.45) 45%, rgba(6, 95, 70, 0.55));
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      transform: rotate(-7deg);
+    }
+
+    .sp-bottle-cap {
+      width: 30px;
+      height: 18px;
+      background-color: #15803D;
+      border-radius: 5px 5px 2px 2px;
+      margin-top: -16px;
+      border: 1.5px solid #BBF7D0;
+    }
+
+    .sp-bottle-label {
+      width: 100%;
+      background-color: #16A34A;
+      border-top: 2px solid #FACC15;
+      border-bottom: 2px solid #FACC15;
+      padding: 10px 4px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      font-style: italic;
+      color: #FFFFFF;
+    }
+
+    .sp-bottom-brand {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      position: relative;
+      z-index: 3;
+    }
+
+    .sp-brand-logo {
+      font-size: 40px;
+      font-weight: 900;
+      font-style: italic;
+      color: #FFFFFF;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      line-height: 0.9;
+    }
+
+    @keyframes adPopIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. BERANDA (#home-screen) ==================== -->
+  <div id="home-screen">
+    <header class="main-header">
+      <h1 class="app-title">Riyu Exambro</h1>
+
+      <nav class="header-actions" aria-label="Menu Utama">
+        <!-- 1. Topi Wisuda (#5C6BC0) -->
+        <button id="btn-guide" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.openGuide()" title="Info Ujian" aria-label="Info Ujian">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5C6BC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </button>
+
+        <!-- 2. QR Code+ -> Buat QR -->
+        <button id="btn-open-qr-maker" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.openQrMaker()" title="Buat QR" aria-label="Buat QR">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M17.5 14v7" />
+            <path d="M14 17.5h7" />
+          </svg>
+        </button>
+
+        <!-- 3. Jam Riwayat -> Riwayat -->
+        <button id="btn-open-history" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.openHistory()" title="Riwayat" aria-label="Riwayat">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+        </button>
+
+        <!-- 4. Lingkaran Hitam 'i' -> Tentang Aplikasi -->
+        <button id="btn-open-info" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.openAbout()" title="Tentang Aplikasi" aria-label="Tentang Aplikasi">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="#1E293B" />
+            <path d="M12 11v5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="12" cy="7.5" r="1.2" fill="#FFFFFF" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="home-center">
+      <div id="url-box-container" class="url-box">
+        <input
+          id="url-input"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Masukkan URL"
+          oninput="window.RiyuApp && RiyuApp.clearUrlError()"
+        />
+        <button id="btn-open-scanner" type="button" class="camera-trigger-btn" onclick="window.RiyuApp && RiyuApp.openScanner()" title="Scan Qr-Code" aria-label="Scan Qr-Code">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+        </button>
+      </div>
+      <p id="url-error-text" class="url-error-msg hidden-layer" role="alert"></p>
+
+      <button id="btn-access-url" type="button" class="btn-primary-blue" onclick="window.RiyuApp && RiyuApp.accessUrl()">
+        AKSES URL
+      </button>
+
+      <button id="btn-join-code" type="button" class="btn-primary-blue" onclick="window.RiyuApp && RiyuApp.openJoinModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="6" y1="10" x2="10" y2="10" />
+          <line x1="6" y1="14" x2="14" y2="14" />
+          <line x1="16" y1="10" x2="18" y2="10" />
+        </svg>
+        <span>KODE BERGABUNG</span>
+      </button>
+    </main>
+  </div>
+
+  <!-- ==================== 2. RIWAYAT (#screen-riwayat) ==================== -->
+  <section id="screen-riwayat" class="fullscreen-overlay hidden-layer" aria-label="Riwayat">
+    <header class="subpage-appbar">
+      <div class="appbar-left">
+        <button id="btn-close-history" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeLayer('screen-riwayat')" aria-label="Kembali">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 class="subpage-title">Riwayat</h2>
+      </div>
+
+      <button id="btn-clear-all-history" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.askClearHistory()" title="Hapus Semua Riwayat" aria-label="Hapus Semua Riwayat">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#EF4444">
+          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+        </svg>
+      </button>
+    </header>
+
+    <div id="history-list"></div>
+  </section>
+
+  <!-- ==================== 3. BUAT QR (#screen-buatqr) ==================== -->
+  <section id="screen-buatqr" class="fullscreen-overlay hidden-layer" aria-label="Buat QR">
+    <header class="subpage-appbar">
+      <div class="appbar-left">
+        <button id="btn-close-qr-maker" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeLayer('screen-buatqr')" aria-label="Kembali">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 class="subpage-title">Buat QR</h2>
+      </div>
+    </header>
+
+    <div class="qr-maker-body">
+      <p class="qr-maker-desc">
+        Buat QR khusus yang hanya dapat dibaca oleh aplikasi Riyu Exambro. Sehingga URL ujian tidak bisa dibuka pada aplikasi lain.
+      </p>
+
+      <div class="url-box">
+        <input
+          id="qr-maker-input"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Masukkan URL Ujian"
+        />
+      </div>
+
+      <button id="btn-generate-qr" type="button" class="btn-primary-blue" onclick="window.RiyuApp && RiyuApp.generateQr()">
+        BUAT QR KHUSUS
+      </button>
+
+      <div id="generated-qr-box" class="hidden-layer">
+        <div class="qr-card">
+          <canvas id="qr-output-canvas" width="210" height="210"></canvas>
+          <span class="qr-badge">QR Khusus Riyu Exambro</span>
+        </div>
+        <p id="generated-qr-label"></p>
+        <button id="btn-download-qr" type="button" class="btn-outline-blue" onclick="window.RiyuApp && RiyuApp.downloadQr()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>SIMPAN GAMBAR QR</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. SCAN QR-CODE (#screen-scan) ==================== -->
+  <section id="screen-scan" class="fullscreen-overlay hidden-layer" aria-label="Scan Qr-Code">
+    <header class="subpage-appbar">
+      <div class="appbar-left">
+        <button id="btn-close-scanner" type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeScanner()" aria-label="Kembali">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 class="subpage-title">Scan Qr-Code</h2>
+      </div>
+    </header>
+
+    <div class="scanner-viewport">
+      <video id="camera-video" class="camera-normal" playsinline autoplay muted></video>
+      <canvas id="qr-scan-canvas" class="hidden-input"></canvas>
+      <input id="qr-gallery-input" type="file" accept="image/*" class="hidden-input" />
+
+      <div class="scanner-controls">
+        <button id="btn-toggle-flash" type="button" class="cam-fab-btn" onclick="window.RiyuApp && RiyuApp.toggleFlash()" title="Flash" aria-label="Flash">
+          <svg id="icon-flash-off" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            <line x1="3" y1="3" x2="21" y2="21" />
+          </svg>
+          <svg id="icon-flash-on" class="hidden-layer" width="24" height="24" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </button>
+
+        <button id="btn-switch-camera" type="button" class="cam-fab-btn" onclick="window.RiyuApp && RiyuApp.switchCamera()" title="Ganti Kamera" aria-label="Ganti Kamera">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" />
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+            <circle cx="12" cy="12" r="2.2" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="camera-error-panel" class="hidden-layer">
+        <p class="cam-err-title">Izin Kamera Diperlukan</p>
+        <p id="camera-error-msg" class="cam-err-desc">
+          Tekan tombol di bawah untuk mengizinkan akses kamera atau pilih gambar QR-Code dari galeri.
+        </p>
+        <div class="cam-err-actions">
+          <button id="btn-retry-camera" type="button" class="btn-primary-blue" onclick="window.RiyuApp && RiyuApp.retryCamera()">IZINKAN KAMERA</button>
+          <button id="btn-pick-gallery" type="button" class="btn-cam-secondary" onclick="window.RiyuApp && RiyuApp.pickQrGallery()">Pilih QR dari Galeri</button>
+          <button id="btn-cancel-cam-err" type="button" class="btn-cam-secondary" onclick="window.RiyuApp && RiyuApp.closeScanner()">Kembali</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. MODE UJIAN (#screen-exam) ==================== -->
+  <section id="screen-exam" class="fullscreen-overlay hidden-layer" aria-label="Mode Ujian">
+    <header class="exam-topbar">
+      <span class="exam-brand">Riyu Exambro</span>
+
+      <div class="exam-topbar-right">
+        <div class="exam-status-item" title="Waktu Saat Ini">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1976D2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          <span id="exam-clock-text">00 : 00</span>
+        </div>
+
+        <div class="exam-status-item" title="Persentase Baterai">
+          <svg width="17" height="19" viewBox="0 0 24 24" fill="#1976D2" stroke="#1976D2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span id="exam-battery-text">100%</span>
+        </div>
+
+        <button id="btn-exit-exam" type="button" class="btn-exam-exit-icon" onclick="window.RiyuApp && RiyuApp.askExitExam()" title="Keluar Ujian" aria-label="Keluar Ujian">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="exam-frame-wrap">
+      <iframe id="exam-iframe" src="about:blank" allow="camera; microphone; fullscreen"></iframe>
+
+      <div id="iframe-fallback-bar" class="hidden-layer">
+        <span>Halaman tidak tampil di dalam frame?</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-open-external-tab" type="button" class="btn-open-external" onclick="window.RiyuApp && RiyuApp.openExternalTab()">Buka Tab Baru</button>
+          <button id="btn-dismiss-fallback" type="button" class="btn-dismiss-bar" onclick="window.RiyuApp && RiyuApp.closeLayer('iframe-fallback-bar')" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. IKLAN INTERSTITIAL ROTASI (#screen-ad) ==================== -->
+  <section id="screen-ad" class="hidden-layer" aria-label="Iklan Sponsor">
+    <div class="ad-top-overlay">
+      <div class="ad-progress-track">
+        <div id="ad-progress-fill" class="ad-progress-fill"></div>
+      </div>
+      <div class="ad-header-row">
+        <div class="ad-badge-pill">
+          <span class="ad-dot-live"></span>
+          <span id="ad-countdown-badge">Iklan • 10d</span>
+        </div>
+        <div class="ad-header-right">
+          <button id="btn-toggle-ad-sound" type="button" class="ad-mute-btn" onclick="window.RiyuApp && RiyuApp.toggleAdMute()" title="Suara Iklan" aria-label="Suara Iklan">
+            🔊
+          </button>
+          <button id="btn-close-ad" type="button" class="ad-close-btn" onclick="window.RiyuApp && RiyuApp.finishAd()" disabled>
+            Tunggu 10d...
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ad-stage" class="ad-stage"></div>
+
+    <div class="ad-bottom-bar">
+      <button id="btn-upload-ad-media" type="button" class="ad-upload-mini-btn" onclick="window.RiyuApp && RiyuApp.pickAdFile()">
+        <span>📁 Ganti File Iklan Ini</span>
+      </button>
+      <span id="ad-slot-info" class="ad-slot-label">Iklan 1/3</span>
+    </div>
+    <input id="ad-file-picker" type="file" accept="video/*,image/*" class="hidden-input" />
+  </section>
+
+  <!-- ==================== 7. MODAL & TOAST ==================== -->
+  <div id="modal-join-code" class="modal-backdrop hidden-layer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Kode Bergabung</h3>
+        <button type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-join-code')" aria-label="Tutup">✕</button>
+      </div>
+      <p class="modal-desc">Masukkan kode ruang ujian dari pengawas (contoh: <strong>UJIAN26</strong> atau <strong>TRYOUT36</strong>).</p>
+      <input id="join-code-input" type="text" class="modal-input" placeholder="KODE UJIAN" autocomplete="off" />
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal-cancel" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-join-code')">Batal</button>
+        <button id="btn-submit-code" type="button" class="btn-modal-confirm" onclick="window.RiyuApp && RiyuApp.submitJoinCode()">GABUNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-history-detail" class="modal-backdrop hidden-layer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Detail URL Riwayat</h3>
+        <button type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-history-detail')" aria-label="Tutup">✕</button>
+      </div>
+      <p id="history-detail-time" class="modal-desc" style="margin-bottom:8px;font-size:12px;"></p>
+      <div id="history-detail-url" class="detail-url-box"></div>
+      <div class="modal-btn-row">
+        <button id="btn-delete-one-history" type="button" class="btn-modal-danger" onclick="window.RiyuApp && RiyuApp.deleteSelectedHistory()">Hapus</button>
+        <button id="btn-open-one-history" type="button" class="btn-modal-confirm" onclick="window.RiyuApp && RiyuApp.openSelectedHistory()">BUKA UJIAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm-clear" class="modal-backdrop hidden-layer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Hapus Semua Riwayat?</h3>
+      </div>
+      <p class="modal-desc">Seluruh riwayat tautan ujian yang tersimpan akan dihapus permanen.</p>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal-cancel" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-confirm-clear')">Batal</button>
+        <button id="btn-confirm-clear" type="button" class="btn-modal-danger" onclick="window.RiyuApp && RiyuApp.confirmClearHistory()">Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-info" class="modal-backdrop hidden-layer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="info-title" class="modal-title">Tentang Aplikasi</h3>
+        <button type="button" class="icon-btn" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-info')" aria-label="Tutup">✕</button>
+      </div>
+      <div id="info-body" class="modal-desc"></div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal-confirm" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-info')">MENGERTI</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-exit-exam" class="modal-backdrop hidden-layer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Keluar dari Web Ujian?</h3>
+      </div>
+      <p class="modal-desc">Link ujian tetap tersimpan otomatis di halaman <strong>Riwayat</strong>.</p>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal-cancel" onclick="window.RiyuApp && RiyuApp.closeLayer('modal-exit-exam')">Lanjut Ujian</button>
+        <button id="btn-confirm-exit-exam" type="button" class="btn-modal-danger" onclick="window.RiyuApp && RiyuApp.confirmExitExam()">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="hidden-layer"></div>
+
+  <!-- ==================== 8. VANILLA JAVASCRIPT MANDIRI ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'riyu_exambro_history_v5';
+      var AD_STEP_KEY = 'riyu_ad_step_v2';
+      var RIYU_QR_PREFIX = 'RIYUEXAM://';
+
+      var memoryHistory = [];
+      var selectedHistoryIndex = -1;
+      var activeStream = null;
+      var currentFacingMode = 'environment';
+      var isFlashOn = false;
+      var qrScanRafId = null;
+      var examClockInterval = null;
+      var fallbackTimer = null;
+      var currentExternalUrl = '';
+      var toastTimeout = null;
+
+      var AD_PLAYLIST = [
+        {
+          id: 'bengbeng',
+          title: 'Beng-Beng Maxx',
+          duration: 10,
+          narration: 'Beng-Beng Maxx! Empat kelezatan sekali gigit: wafer renyah, karamel lembut, krispi, dan cokelat tebal! Makan langsung atau makan dingin, makin seru!'
+        },
+        {
+          id: 'burgerking',
+          title: 'Burger King Super Hemat',
+          duration: 15,
+          narration: 'Burger King Super Hemat mulai sepuluh ribuan! Nikmati Crispy Chicken, Spicy Chicken, Chicken Burger, hingga Cheeseburger lezat dengan harga hemat setiap hari di Burger King!'
+        },
+        {
+          id: 'sprite',
+          title: 'Sprite Poster',
+          duration: 5,
+          narration: 'Nyatanya nyegerin! Nikmati kesegaran yang nyata dengan Sprite lemon-lime, seratus persen perisa alami!'
+        }
+      ];
+      var customAdUrls = [null, null, null];
+      var activeAdIndex = 0;
+      var adTimerInterval = null;
+      var adSceneInterval = null;
+      var adCanClose = false;
+      var pendingAfterAdCallback = null;
+
+      /* -------------------- ENGINE SUARA IKLAN (WEB AUDIO + SPEECH) -------------------- */
+      var adAudioCtx = null;
+      var adMasterGain = null;
+      var adMusicInterval = null;
+      var isAdMuted = false;
+
+      function ensureAdAudioContext() {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!adAudioCtx) {
+          adAudioCtx = new AudioCtx();
+          adMasterGain = adAudioCtx.createGain();
+          adMasterGain.gain.value = isAdMuted ? 0 : 0.32;
+          adMasterGain.connect(adAudioCtx.destination);
+        }
+        if (adAudioCtx.state === 'suspended') {
+          adAudioCtx.resume().catch(function () {});
+        }
+        if (adMasterGain) {
+          adMasterGain.gain.setValueAtTime(isAdMuted ? 0 : 0.32, adAudioCtx.currentTime);
+        }
+        return adAudioCtx;
+      }
+
+      function playSynthTone(freq, startOffset, dur, waveType, peakGain) {
+        var ctx = ensureAdAudioContext();
+        if (!ctx || !adMasterGain || isAdMuted) return;
+        try {
+          var now = ctx.currentTime + (startOffset || 0);
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = waveType || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peakGain || 0.28, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(adMasterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        } catch (e) {}
+      }
+
+      function playNoiseBurst(startOffset, dur, filterType, filterFreq, peakGain) {
+        var ctx = ensureAdAudioContext();
+        if (!ctx || !adMasterGain || isAdMuted) return;
+        try {
+          var now = ctx.currentTime + (startOffset || 0);
+          var bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+          var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          var data = buffer.getChannelData(0);
+          for (var i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+          }
+          var noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          var filter = ctx.createBiquadFilter();
+          filter.type = filterType || 'highpass';
+          filter.frequency.setValueAtTime(filterFreq || 2200, now);
+
+          var gain = ctx.createGain();
+          gain.gain.setValueAtTime(peakGain || 0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(adMasterGain);
+          noise.start(now);
+          noise.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function startAdJingle(adId) {
+        clearInterval(adMusicInterval);
+        ensureAdAudioContext();
+
+        if (adId === 'bengbeng') {
+          // Beat pop energik + efek crunch renyah
+          var bbNotes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 880.0, 1046.5];
+          var step = 0;
+          function tickBb() {
+            if (isAdMuted) return;
+            var freq = bbNotes[step % bbNotes.length];
+            playSynthTone(freq, 0, 0.22, 'triangle', 0.26);
+            if (step % 2 === 0) {
+              playSynthTone(130.81, 0, 0.18, 'sine', 0.34);
+            }
+            if (step % 4 === 2) {
+              playNoiseBurst(0, 0.14, 'bandpass', 1800, 0.28);
+            }
+            step++;
+          }
+          tickBb();
+          adMusicInterval = setInterval(tickBb, 260);
+        } else if (adId === 'burgerking') {
+          // Jingle promo meriah & cepat ala restoran cepat saji
+          var bkChord = [
+            [392.0, 493.88, 587.33],
+            [440.0, 554.37, 659.25],
+            [523.25, 659.25, 783.99],
+            [587.33, 739.99, 880.0]
+          ];
+          var bkStep = 0;
+          function tickBk() {
+            if (isAdMuted) return;
+            var chord = bkChord[bkStep % bkChord.length];
+            playSynthTone(chord[0], 0, 0.24, 'square', 0.12);
+            playSynthTone(chord[1], 0.08, 0.22, 'triangle', 0.2);
+            playSynthTone(chord[2], 0.16, 0.24, 'triangle', 0.22);
+            playSynthTone(146.83, 0, 0.2, 'sine', 0.3);
+            bkStep++;
+          }
+          tickBk();
+          adMusicInterval = setInterval(tickBk, 340);
+        } else {
+          // Efek desis soda (psshhh + fizz gelembung) + nada segar lemon-lime
+          playNoiseBurst(0, 0.85, 'highpass', 3200, 0.38);
+          var spNotes = [659.25, 880.0, 1174.66, 1318.51];
+          var spStep = 0;
+          function tickSp() {
+            if (isAdMuted) return;
+            playNoiseBurst(0, 0.25, 'highpass', 4200, 0.16);
+            playSynthTone(spNotes[spStep % spNotes.length], 0.02, 0.28, 'sine', 0.24);
+            spStep++;
+          }
+          tickSp();
+          adMusicInterval = setInterval(tickSp, 320);
+        }
+      }
+
+      function speakAdNarration(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          if (isAdMuted || !text) return;
+
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'id-ID';
+          utter.rate = 1.06;
+          utter.pitch = 1.08;
+          utter.volume = 1.0;
+
+          var voices = window.speechSynthesis.getVoices();
+          var idVoice = null;
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('id') === 0) {
+              idVoice = voices[i];
+              break;
+            }
+          }
+          if (idVoice) utter.voice = idVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function stopAdAudio() {
+        clearInterval(adMusicInterval);
+        adMusicInterval = null;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+        var stage = $('ad-stage');
+        if (stage) {
+          var vid = stage.querySelector('video');
+          if (vid) {
+            try {
+              vid.pause();
+              vid.muted = true;
+            } catch (e) {}
+          }
+        }
+      }
+
+      function updateMuteButtonUi() {
+        var btn = $('btn-toggle-ad-sound');
+        if (!btn) return;
+        btn.textContent = isAdMuted ? '🔇' : '🔊';
+        btn.setAttribute('aria-label', isAdMuted ? 'Nyalakan Suara Iklan' : 'Matikan Suara Iklan');
+      }
+
+      function toggleAdMute() {
+        isAdMuted = !isAdMuted;
+        updateMuteButtonUi();
+
+        if (adMasterGain && adAudioCtx) {
+          try {
+            adMasterGain.gain.setValueAtTime(isAdMuted ? 0 : 0.32, adAudioCtx.currentTime);
+          } catch (e) {}
+        }
+
+        var stage = $('ad-stage');
+        var customVid = stage ? stage.querySelector('video') : null;
+        if (customVid) {
+          customVid.muted = isAdMuted;
+          if (!isAdMuted && customVid.paused) {
+            customVid.play().catch(function () {});
+          }
+          return;
+        }
+
+        if (isAdMuted) {
+          try {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          } catch (e) {}
+        } else {
+          var currentAd = AD_PLAYLIST[activeAdIndex];
+          if (currentAd) {
+            startAdJingle(currentAd.id);
+            speakAdNarration(currentAd.narration);
+          }
+        }
+      }
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function showEl(elOrId) {
+        var el = typeof elOrId === 'string' ? $(elOrId) : elOrId;
+        if (!el) return;
+        el.classList.remove('hidden-layer');
+      }
+
+      function hideEl(elOrId) {
+        var el = typeof elOrId === 'string' ? $(elOrId) : elOrId;
+        if (!el) return;
+        el.classList.add('hidden-layer');
+      }
+
+      function showToast(msg) {
+        var banner = $('toast-banner');
+        if (!banner) return;
+        banner.textContent = msg;
+        showEl(banner);
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          hideEl(banner);
+        }, 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* -------------------- RIWAYAT -------------------- */
+      function getHistory() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              memoryHistory = parsed;
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return memoryHistory;
+      }
+
+      function setHistory(list) {
+        memoryHistory = list;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function saveToHistory(urlLabel) {
+        var clean = (urlLabel || '').trim();
+        if (!clean) return;
+        var list = getHistory().filter(function (item) {
+          return item.url !== clean;
+        });
+        list.unshift({
+          url: clean,
+          time: new Date().toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        });
+        setHistory(list.slice(0, 50));
+      }
+
+      function normalizeUrl(raw) {
+        var trimmed = (raw || '').trim();
+        if (!trimmed) return null;
+        var candidate = trimmed;
+        if (!/^https?:\/\//i.test(candidate)) {
+          if (candidate.indexOf('.') === -1 && candidate.indexOf('localhost') !== 0) {
+            return null;
+          }
+          candidate = 'https://' + candidate;
+        }
+        try {
+          return new URL(candidate).href;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function encodeRiyuQr(url) {
+        try {
+          return RIYU_QR_PREFIX + btoa(unescape(encodeURIComponent(url)));
+        } catch (e) {
+          return RIYU_QR_PREFIX + url;
+        }
+      }
+
+      function decodeRiyuQr(raw) {
+        var text = (raw || '').trim();
+        if (text.indexOf(RIYU_QR_PREFIX) === 0) {
+          var payload = text.slice(RIYU_QR_PREFIX.length);
+          try {
+            return decodeURIComponent(escape(atob(payload)));
+          } catch (e) {
+            return payload;
+          }
+        }
+        return text;
+      }
+
+      /* -------------------- QR MATRIX GENERATOR -------------------- */
+      function drawQrCanvas(canvas, text) {
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var size = 210;
+        var modules = 29;
+        var quiet = 2;
+        var total = modules + quiet * 2;
+        var cell = size / total;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        var grid = [];
+        for (var r = 0; r < modules; r++) {
+          grid[r] = new Array(modules).fill(null);
+        }
+
+        function placeFinder(row, col) {
+          for (var dr = -1; dr <= 7; dr++) {
+            for (var dc = -1; dc <= 7; dc++) {
+              var rr = row + dr;
+              var cc = col + dc;
+              if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
+              if (dr === -1 || dr === 7 || dc === -1 || dc === 7) {
+                grid[rr][cc] = 0;
+              } else if (dr === 0 || dr === 6 || dc === 0 || dc === 6) {
+                grid[rr][cc] = 1;
+              } else if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) {
+                grid[rr][cc] = 1;
+              } else {
+                grid[rr][cc] = 0;
+              }
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, modules - 7);
+        placeFinder(modules - 7, 0);
+
+        for (var i = 8; i < modules - 8; i++) {
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        var seed = 2166136261;
+        for (var k = 0; k < text.length; k++) {
+          seed ^= text.charCodeAt(k);
+          seed = Math.imul(seed, 16777619);
+        }
+
+        var bitIdx = 0;
+        for (var y = 0; y < modules; y++) {
+          for (var x = 0; x < modules; x++) {
+            if (grid[y][x] === null) {
+              var ch = text.charCodeAt(bitIdx % text.length) || 42;
+              var mix = (seed ^ (ch * 31 + x * 17 + y * 13 + bitIdx)) >>> 0;
+              grid[y][x] = (mix & 1) === 1 ? 1 : 0;
+              bitIdx++;
+            }
+          }
+        }
+
+        ctx.fillStyle = '#0F172A';
+        for (var py = 0; py < modules; py++) {
+          for (var px = 0; px < modules; px++) {
+            if (grid[py][px] === 1) {
+              ctx.fillRect(
+                Math.floor((px + quiet) * cell),
+                Math.floor((py + quiet) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+      }
+
+      /* -------------------- SIMULASI RUANG UJIAN KODE -------------------- */
+      function buildBuiltInExam(codeLabel) {
+        var safeCode = codeLabel.replace(/[<>&"]/g, '');
+        var html =
+          '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">' +
+          '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+          '<style>' +
+          'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:18px}' +
+          '.card{max-width:640px;margin:0 auto;background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
+          '.tag{display:inline-block;background:#dbeafe;color:#1976D2;font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px}' +
+          'h1{font-size:19px;margin:12px 0 6px}' +
+          '.q{margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0}' +
+          'label{display:block;padding:10px 12px;margin:8px 0;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer}' +
+          'button{margin-top:18px;width:100%;height:46px;background:#1976D2;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer}' +
+          '.ok{display:none;margin-top:14px;padding:12px;background:#dcfce7;color:#166534;border-radius:8px;font-weight:600;text-align:center}' +
+          '</style></head><body><div class="card">' +
+          '<span class="tag">RUANG UJIAN: ' + safeCode + '</span>' +
+          '<h1>Lembar Evaluasi Peserta Ujian</h1>' +
+          '<p style="color:#64748b;font-size:13.5px;">Kerjakan soal di bawah ini dengan teliti sebelum keluar dari aplikasi.</p>' +
+          '<div class="q"><strong>1. Protokol keamanan untuk mengamankan pertukaran data web ujian adalah...</strong>' +
+          '<label><input type="radio" name="q1"> HTTPS (TLS/SSL)</label>' +
+          '<label><input type="radio" name="q1"> FTP</label>' +
+          '<label><input type="radio" name="q1"> Telnet</label></div>' +
+          '<div class="q"><strong>2. Fitur Riyu Exambro yang menyimpan tautan ujian otomatis adalah...</strong>' +
+          '<label><input type="radio" name="q2"> Riwayat Ujian</label>' +
+          '<label><input type="radio" name="q2"> Mode Pesawat</label></div>' +
+          '<button type="button" onclick="document.getElementById(\'done\').style.display=\'block\'">KIRIM JAWABAN</button>' +
+          '<div id="done" class="ok">Jawaban berhasil dikirim! Tekan ikon keluar di kanan atas untuk kembali.</div>' +
+          '</div></body></html>';
+        return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+      }
+
+      /* -------------------- JAM & BATERAI REAL-TIME -------------------- */
+      function updateExamClock() {
+        var el = $('exam-clock-text');
+        if (!el) return;
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        el.textContent = hh + ' : ' + mm;
+      }
+
+      function initBatteryMonitor() {
+        var el = $('exam-battery-text');
+        if (!el) return;
+        try {
+          if (navigator.getBattery) {
+            navigator.getBattery().then(function (battery) {
+              function sync() {
+                el.textContent = Math.round(battery.level * 100) + '%';
+              }
+              sync();
+              battery.addEventListener('levelchange', sync);
+              battery.addEventListener('chargingchange', sync);
+            }).catch(function () {
+              el.textContent = '100%';
+            });
+          } else {
+            el.textContent = '100%';
+          }
+        } catch (e) {
+          el.textContent = '100%';
+        }
+      }
+
+      /* -------------------- IKLAN INTERSTITIAL ROTASI -------------------- */
+      function getNextAdIndex() {
+        var idx = 0;
+        try {
+          var saved = parseInt(localStorage.getItem(AD_STEP_KEY), 10);
+          if (!isNaN(saved) && saved >= 0 && saved < AD_PLAYLIST.length) {
+            idx = saved;
+          }
+          var next = (idx + 1) % AD_PLAYLIST.length;
+          localStorage.setItem(AD_STEP_KEY, String(next));
+        } catch (e) {
+          idx = activeAdIndex;
+          activeAdIndex = (activeAdIndex + 1) % AD_PLAYLIST.length;
+        }
+        return idx;
+      }
+
+      function renderBuiltInAdVisual(adId) {
+        var stage = $('ad-stage');
+        if (!stage) return;
+
+        if (adId === 'bengbeng') {
+          stage.innerHTML =
+            '<div class="ad-bengbeng">' +
+              '<div id="bb-blur-top" class="bb-blur-top">BENG-BENG MAXX</div>' +
+              '<div class="bb-center-band">' +
+                '<div class="bb-scene active" data-bb-scene="0">' +
+                  '<div class="bb-logo-pill">beng-beng</div>' +
+                  '<div class="bb-sub-word">4 KELEZATAN DALAM SEKALI GIGIT</div>' +
+                '</div>' +
+                '<div class="bb-scene" data-bb-scene="1">' +
+                  '<div class="bb-big-word">KARAMEL</div>' +
+                  '<div class="bb-sub-word">Wafer dengan Karamel Lembut</div>' +
+                '</div>' +
+                '<div class="bb-scene" data-bb-scene="2">' +
+                  '<div class="bb-big-word">CRISPY</div>' +
+                  '<div class="bb-sub-word">Rice Crispy Renyah Melimpah</div>' +
+                '</div>' +
+                '<div class="bb-scene" data-bb-scene="3">' +
+                  '<div class="bb-big-word">COKELAT TEBAL</div>' +
+                  '<div class="bb-sub-word">Balutan Cokelat Tebal Nikmat</div>' +
+                '</div>' +
+                '<div class="bb-scene" data-bb-scene="4">' +
+                  '<div class="bb-pack-card">' +
+                    '<div class="bb-pack-title">beng-beng MAXX</div>' +
+                    '<div class="bb-pack-sub">MAKAN LANGSUNG / MAKAN DINGIN</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="bb-scene" data-bb-scene="5">' +
+                  '<div class="bb-big-word" style="font-size:32px;">4 KELEZATAN</div>' +
+                  '<div class="bb-4-grid">' +
+                    '<div class="bb-4-item">1. WAFER</div>' +
+                    '<div class="bb-4-item">2. KARAMEL</div>' +
+                    '<div class="bb-4-item">3. CRISPY</div>' +
+                    '<div class="bb-4-item">4. COKELAT</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="bb-blur-bottom" class="bb-blur-bottom">MAXX BITE</div>' +
+            '</div>';
+
+          var bbLabels = ['BENG-BENG', 'KARAMEL', 'CRISPY', 'COKELAT TEBAL', 'MAKAN DINGIN', '4 KELEZATAN'];
+          var bbStep = 0;
+          var scenes = stage.querySelectorAll('[data-bb-scene]');
+          var blurTop = $('bb-blur-top');
+          var blurBot = $('bb-blur-bottom');
+          adSceneInterval = setInterval(function () {
+            bbStep = (bbStep + 1) % scenes.length;
+            scenes.forEach(function (el, i) {
+              el.classList.toggle('active', i === bbStep);
+            });
+            if (blurTop) blurTop.textContent = bbLabels[bbStep];
+            if (blurBot) blurBot.textContent = bbLabels[bbStep];
+          }, 1600);
+        } else if (adId === 'burgerking') {
+          stage.innerHTML =
+            '<div class="ad-bk">' +
+              '<div class="bk-top-banner">' +
+                '<div class="bk-logo-bun"><span>BURGER</span><span>KING</span></div>' +
+                '<div class="bk-headline">SUPER HEMAT</div>' +
+                '<div class="bk-price-hero">' +
+                  '<span class="bk-rban">Mulai<br>dari</span>' +
+                  '<span class="bk-ten">10</span>' +
+                  '<span class="bk-rban">RB-an<br>/MENU</span>' +
+                  '<span class="bk-badge-red">Berlaku Setiap Hari</span>' +
+                '</div>' +
+              '</div>' +
+              '<div id="bk-dynamic-stage" class="bk-stage-card"></div>' +
+              '<div class="bk-footer-note">Promo berlaku di seluruh area Burger King • Dine-in, Drive-Thru, Takeaway & BK App</div>' +
+            '</div>';
+
+          var bkStage = $('bk-dynamic-stage');
+          var bkGridHtml =
+            '<div class="bk-menu-grid">' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🍗</div><div class="bk-item-name">1pc Crispy / Spicy Chicken</div><div class="bk-item-price">RP 10.999</div></div>' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🍗🍚</div><div class="bk-item-name">1pc Chicken + Nasi</div><div class="bk-item-price">RP 17.999</div></div>' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🍔</div><div class="bk-item-name">Chicken Burger</div><div class="bk-item-price">RP 15.999</div></div>' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🧀🍔</div><div class="bk-item-name">Chicken Cheese Burger</div><div class="bk-item-price">RP 17.999</div></div>' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🥩🍔</div><div class="bk-item-name">Beef Burger</div><div class="bk-item-price">RP 19.999</div></div>' +
+              '<div class="bk-menu-item"><div class="bk-emoji">🍔🧀</div><div class="bk-item-name">Cheeseburger</div><div class="bk-item-price">RP 21.999</div></div>' +
+            '</div>';
+
+          var bkSlides = [
+            bkGridHtml,
+            '<div class="bk-spotlight"><div class="bk-spotlight-emoji">🍔🧀</div><div class="bk-spotlight-title">Cheeseburger</div><div class="bk-spotlight-price">RP 21.999</div></div>',
+            '<div class="bk-spotlight"><div class="bk-spotlight-emoji">🍗</div><div class="bk-spotlight-title">1pc Crispy / Spicy Chicken</div><div class="bk-spotlight-price">RP 10.999</div></div>',
+            '<div class="bk-spotlight"><div class="bk-spotlight-emoji">🍗🍚</div><div class="bk-spotlight-title">1pc Crispy Chicken + Nasi</div><div class="bk-spotlight-price">RP 17.999</div></div>',
+            '<div class="bk-spotlight"><div class="bk-spotlight-emoji">🍔</div><div class="bk-spotlight-title">Chicken Burger & Beef Burger</div><div class="bk-spotlight-price">Mulai RP 15.999</div></div>',
+            bkGridHtml
+          ];
+          var bkStep = 0;
+          if (bkStage) {
+            bkStage.innerHTML = bkSlides[0];
+            adSceneInterval = setInterval(function () {
+              bkStep = (bkStep + 1) % bkSlides.length;
+              bkStage.innerHTML = bkSlides[bkStep];
+            }, 2400);
+          }
+        } else {
+          stage.innerHTML =
+            '<div class="ad-sprite">' +
+              '<div class="sp-yellow-slash"></div>' +
+              '<div class="sp-top-tags">' +
+                '<span class="sp-tag-yellow">NYATANYA NYEGERIN!</span>' +
+                '<div class="sp-tag-circle"><span>100%</span><span>PERISA</span><span>ALAMI</span></div>' +
+              '</div>' +
+              '<div class="sp-main-area">' +
+                '<div class="sp-copy-col">' +
+                  '<div class="sp-headline">NIKMATI KESEGARAN <span>YANG NYATA</span></div>' +
+                  '<div class="sp-sub">LEMON-LIME YANG MENYEGARKAN, SETIAP SAAT</div>' +
+                  '<div class="sp-bullets">' +
+                    '<div class="sp-bullet-item"><span class="sp-bullet-icon">🍋</span><span>PERISA LEMON-LIME YANG MENYEGARKAN</span></div>' +
+                    '<div class="sp-bullet-item"><span class="sp-bullet-icon">🫧</span><span>SODA BERKARBONASI MEMBUAT LEBIH SEGAR</span></div>' +
+                    '<div class="sp-bullet-item"><span class="sp-bullet-icon">❄️</span><span>LEBIH NIKMAT DISAJIKAN DINGIN</span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="sp-bottle-col">' +
+                  '<div class="sp-bottle-mock">' +
+                    '<div class="sp-bottle-cap"></div>' +
+                    '<div class="sp-bottle-label">Sprite</div>' +
+                    '<div style="font-size:10px;font-weight:800;color:#ECFDF5;">LEMON-LIME</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="sp-bottom-brand">' +
+                '<span style="font-size:11px;font-weight:800;color:#FACC15;">Sprite. NYATANYA NYEGERIN!</span>' +
+                '<span class="sp-brand-logo">Sprite</span>' +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      function playInterstitialAd(onFinishedCallback) {
+        clearInterval(adTimerInterval);
+        clearInterval(adSceneInterval);
+        stopAdAudio();
+
+        var slotIdx = getNextAdIndex();
+        activeAdIndex = slotIdx;
+        var adItem = AD_PLAYLIST[slotIdx];
+        var totalDuration = adItem.duration;
+        var startTime = Date.now();
+
+        adCanClose = false;
+        pendingAfterAdCallback = onFinishedCallback;
+        updateMuteButtonUi();
+
+        var slotInfo = $('ad-slot-info');
+        var badge = $('ad-countdown-badge');
+        var closeBtn = $('btn-close-ad');
+        var progressFill = $('ad-progress-fill');
+        var stage = $('ad-stage');
+
+        if (slotInfo) slotInfo.textContent = 'Iklan ' + (slotIdx + 1) + '/3 • ' + adItem.title;
+        if (badge) badge.textContent = 'Iklan • ' + totalDuration + 'd';
+        if (closeBtn) {
+          closeBtn.textContent = 'Tunggu ' + totalDuration + 'd...';
+          closeBtn.disabled = true;
+          closeBtn.classList.remove('is-ready');
+        }
+        if (progressFill) progressFill.style.width = '0%';
+
+        var customMedia = customAdUrls[slotIdx];
+        if (customMedia && stage) {
+          if (customMedia.isVideo) {
+            stage.innerHTML = '<video class="ad-custom-media" src="' + customMedia.url + '" autoplay playsinline></video>';
+            var vidEl = stage.querySelector('video');
+            if (vidEl) {
+              vidEl.muted = isAdMuted;
+              vidEl.volume = 1.0;
+              vidEl.play().catch(function () {});
+            }
+          } else {
+            stage.innerHTML = '<img class="ad-custom-media" src="' + customMedia.url + '" alt="Iklan" />';
+            startAdJingle(adItem.id);
+            speakAdNarration(adItem.narration);
+          }
+        } else {
+          renderBuiltInAdVisual(adItem.id);
+          startAdJingle(adItem.id);
+          speakAdNarration(adItem.narration);
+        }
+
+        showEl('screen-ad');
+
+        adTimerInterval = setInterval(function () {
+          var elapsed = (Date.now() - startTime) / 1000;
+          var remaining = Math.max(0, Math.ceil(totalDuration - elapsed));
+          var pct = Math.min(100, (elapsed / totalDuration) * 100);
+          if (progressFill) progressFill.style.width = pct + '%';
+
+          if (remaining > 0) {
+            if (badge) badge.textContent = 'Iklan • ' + remaining + 'd';
+            if (closeBtn) closeBtn.textContent = 'Tunggu ' + remaining + 'd...';
+          } else {
+            clearInterval(adTimerInterval);
+            adCanClose = true;
+            if (progressFill) progressFill.style.width = '100%';
+            if (badge) badge.textContent = 'Iklan • 0d';
+            if (closeBtn) {
+              closeBtn.disabled = false;
+              closeBtn.classList.add('is-ready');
+              closeBtn.textContent = 'Tutup ✕';
+            }
+          }
+        }, 100);
+      }
+
+      function finishAd() {
+        if (!adCanClose) return;
+        clearInterval(adTimerInterval);
+        clearInterval(adSceneInterval);
+        stopAdAudio();
+        var stage = $('ad-stage');
+        if (stage) stage.innerHTML = '';
+        hideEl('screen-ad');
+        var cb = pendingAfterAdCallback;
+        pendingAfterAdCallback = null;
+        if (typeof cb === 'function') cb();
+      }
+
+      /* -------------------- MODE UJIAN -------------------- */
+      function startExamSession(targetUrl, historyLabel, isExternalHttp) {
+        saveToHistory(historyLabel || targetUrl);
+        currentExternalUrl = isExternalHttp ? targetUrl : '';
+
+        var iframe = $('exam-iframe');
+        if (iframe) iframe.src = targetUrl;
+
+        hideEl('modal-exit-exam');
+        hideEl('iframe-fallback-bar');
+        showEl('screen-exam');
+
+        clearTimeout(fallbackTimer);
+        if (isExternalHttp) {
+          fallbackTimer = setTimeout(function () {
+            showEl('iframe-fallback-bar');
+          }, 2200);
+        }
+
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } catch (e) {}
+
+        clearInterval(examClockInterval);
+        updateExamClock();
+        examClockInterval = setInterval(updateExamClock, 1000);
+      }
+
+      function launchExam(targetUrl, historyLabel, isExternalHttp) {
+        startExamSession(targetUrl, historyLabel, isExternalHttp);
+      }
+
+      function confirmExitExam() {
+        clearInterval(examClockInterval);
+        clearTimeout(fallbackTimer);
+        var iframe = $('exam-iframe');
+        if (iframe) iframe.src = 'about:blank';
+        hideEl('modal-exit-exam');
+        hideEl('iframe-fallback-bar');
+        hideEl('screen-exam');
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (e) {}
+
+        playInterstitialAd(function () {
+          showToast('Keluar ujian • URL tersimpan di Riwayat');
+        });
+      }
+
+      /* -------------------- VALIDASI URL -------------------- */
+      function showUrlError(msg) {
+        var errText = $('url-error-text');
+        var box = $('url-box-container');
+        var input = $('url-input');
+        if (errText) {
+          errText.textContent = msg;
+          showEl(errText);
+        }
+        if (box) {
+          box.classList.remove('input-error');
+          void box.offsetWidth;
+          box.classList.add('input-error');
+        }
+        if (input) input.focus();
+      }
+
+      function clearUrlError() {
+        var errText = $('url-error-text');
+        var box = $('url-box-container');
+        if (box) box.classList.remove('input-error');
+        if (errText) {
+          hideEl(errText);
+          errText.textContent = '';
+        }
+      }
+
+      function accessUrl() {
+        var input = $('url-input');
+        var raw = input ? input.value.trim() : '';
+        if (!raw) {
+          showUrlError('URL tidak boleh kosong! Silakan masukkan URL ujian.');
+          return;
+        }
+        var validUrl = normalizeUrl(raw);
+        if (!validUrl) {
+          showUrlError('Format URL tidak valid!');
+          return;
+        }
+        clearUrlError();
+        if (input) input.value = validUrl;
+        launchExam(validUrl, validUrl, true);
+      }
+
+      /* -------------------- RIWAYAT RENDER -------------------- */
+      function renderHistory() {
+        var listEl = $('history-list');
+        if (!listEl) return;
+        var items = getHistory();
+        if (!items.length) {
+          listEl.innerHTML = '<div class="history-empty">Belum ada riwayat URL ujian.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (item, idx) {
+          return (
+            '<div class="history-row">' +
+              '<button type="button" class="history-url-btn" onclick="RiyuApp.openHistoryIndex(' + idx + ')">' +
+                '<span class="history-url-text">' + escapeHtml(item.url) + '</span>' +
+              '</button>' +
+              '<button type="button" class="history-eye-btn" onclick="RiyuApp.inspectHistoryIndex(' + idx + ')" title="Detail URL" aria-label="Detail URL">' +
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="#475569">' +
+                  '<path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>' +
+                '</svg>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function openHistoryIndex(idx) {
+        var entry = getHistory()[idx];
+        if (!entry) return;
+        hideEl('modal-history-detail');
+        hideEl('screen-riwayat');
+        if (entry.url.indexOf('Kode Ujian:') === 0) {
+          var code = entry.url.replace('Kode Ujian:', '').trim();
+          launchExam(buildBuiltInExam(code), entry.url, false);
+        } else {
+          var input = $('url-input');
+          if (input) input.value = entry.url;
+          launchExam(entry.url, entry.url, true);
+        }
+      }
+
+      function inspectHistoryIndex(idx) {
+        var entry = getHistory()[idx];
+        if (!entry) return;
+        selectedHistoryIndex = idx;
+        var timeEl = $('history-detail-time');
+        var urlEl = $('history-detail-url');
+        if (timeEl) timeEl.textContent = entry.time ? 'Diakses: ' + entry.time : 'Tersimpan di Riwayat';
+        if (urlEl) urlEl.textContent = entry.url;
+        showEl('modal-history-detail');
+      }
+
+      /* -------------------- KAMERA SCANNER -------------------- */
+      function updateCameraOrientation(facingMode, stream) {
+        var video = $('camera-video');
+        var flashBtn = $('btn-toggle-flash');
+        var isFront = facingMode === 'user';
+
+        if (stream) {
+          try {
+            var track = stream.getVideoTracks()[0];
+            if (track) {
+              var settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+              var label = (track.label || '').toLowerCase();
+              if (settings.facingMode === 'user' || label.indexOf('front') !== -1 || label.indexOf('depan') !== -1) {
+                isFront = true;
+              } else if (settings.facingMode === 'environment' || label.indexOf('back') !== -1 || label.indexOf('rear') !== -1) {
+                isFront = false;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (video) {
+          video.classList.toggle('camera-mirror', isFront);
+          video.classList.toggle('camera-normal', !isFront);
+        }
+        if (flashBtn) {
+          flashBtn.disabled = isFront;
+        }
+      }
+
+      function setFlashState(state) {
+        isFlashOn = state;
+        if (isFlashOn) {
+          showEl('icon-flash-on');
+          hideEl('icon-flash-off');
+        } else {
+          showEl('icon-flash-off');
+          hideEl('icon-flash-on');
+        }
+      }
+
+      function stopCamera() {
+        if (qrScanRafId) {
+          cancelAnimationFrame(qrScanRafId);
+          qrScanRafId = null;
+        }
+        if (activeStream) {
+          activeStream.getTracks().forEach(function (track) {
+            try {
+              if (track.kind === 'video' && typeof track.applyConstraints === 'function') {
+                track.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {});
+              }
+              track.stop();
+            } catch (e) {}
+          });
+          activeStream = null;
+        }
+        var video = $('camera-video');
+        if (video) video.srcObject = null;
+      }
+
+      function onQrDetected(rawData) {
+        var decoded = decodeRiyuQr(rawData);
+        if (!decoded) return;
+        closeScanner();
+        var valid = normalizeUrl(decoded);
+        var input = $('url-input');
+        if (valid) {
+          clearUrlError();
+          if (input) input.value = valid;
+          launchExam(valid, valid, true);
+        } else {
+          clearUrlError();
+          if (input) input.value = decoded;
+          saveToHistory(decoded);
+          showToast('QR terdeteksi: ' + decoded);
+        }
+      }
+
+      function startQrLoop() {
+        var canvas = $('qr-scan-canvas');
+        var video = $('camera-video');
+        if (!canvas || !video) return;
+        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        function tick() {
+          if (!activeStream) return;
+          try {
+            if (typeof window.jsQR === 'function' && video.readyState === video.HAVE_ENOUGH_DATA) {
+              var w = video.videoWidth;
+              var h = video.videoHeight;
+              if (w > 0 && h > 0) {
+                canvas.width = w;
+                canvas.height = h;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.drawImage(video, 0, 0, w, h);
+                var imgData = ctx.getImageData(0, 0, w, h);
+                var code = window.jsQR(imgData.data, w, h, { inversionAttempts: 'dontInvert' });
+                if (code && code.data) {
+                  onQrDetected(code.data);
+                  return;
+                }
+              }
+            }
+          } catch (e) {}
+          qrScanRafId = requestAnimationFrame(tick);
+        }
+        qrScanRafId = requestAnimationFrame(tick);
+      }
+
+      async function startCamera(facingMode) {
+        stopCamera();
+        setFlashState(false);
+        updateCameraOrientation(facingMode, null);
+        hideEl('camera-error-panel');
+        showEl('screen-scan');
+
+        var errMsg = $('camera-error-msg');
+        var video = $('camera-video');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (errMsg) errMsg.textContent = 'Browser tidak mendukung kamera langsung. Silakan pilih gambar QR dari galeri.';
+          showEl('camera-error-panel');
+          return;
+        }
+
+        try {
+          var stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: facingMode },
+                width: { ideal: 1280, max: 1920 },
+                height: { ideal: 720, max: 1080 }
+              },
+              audio: false
+            });
+          } catch (innerErr) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: facingMode },
+              audio: false
+            });
+          }
+          activeStream = stream;
+          updateCameraOrientation(facingMode, stream);
+          if (video) {
+            video.srcObject = stream;
+            await video.play();
+          }
+          startQrLoop();
+        } catch (err) {
+          if (errMsg) {
+            errMsg.textContent = 'Izin kamera belum aktif. Tekan "IZINKAN KAMERA" lalu pilih Izinkan pada popup browser.';
+          }
+          showEl('camera-error-panel');
+        }
+      }
+
+      function closeScanner() {
+        stopCamera();
+        setFlashState(false);
+        hideEl('camera-error-panel');
+        hideEl('screen-scan');
+      }
+
+      /* -------------------- API GLOBAL RIYUAPP -------------------- */
+      window.RiyuApp = {
+        closeLayer: function (id) {
+          hideEl(id);
+        },
+
+        clearUrlError: clearUrlError,
+        accessUrl: accessUrl,
+
+        openGuide: function () {
+          var t = $('info-title');
+          var b = $('info-body');
+          if (t) t.textContent = 'Panduan Ujian';
+          if (b) {
+            b.innerHTML =
+              '<p>1. Masukkan alamat web ujian pada kolom <strong>Masukkan URL</strong> atau pindai QR-Code melalui ikon kamera.</p>' +
+              '<p style="margin-top:8px;">2. Tekan <strong>AKSES URL</strong> untuk masuk ke layar ujian. Semua tautan yang diakses otomatis tersimpan di menu <strong>Riwayat</strong>.</p>';
+          }
+          showEl('modal-info');
+        },
+
+        openAbout: function () {
+          var t = $('info-title');
+          var b = $('info-body');
+          if (t) t.textContent = 'Tentang Aplikasi';
+          if (b) {
+            b.innerHTML =
+              '<p><strong>Riyu Exambro</strong> — Aplikasi peramban ujian seluler yang ringkas, aman, dan presisi.</p>' +
+              '<p style="margin-top:8px;">Developer: <strong>mud.ris</strong></p>';
+          }
+          showEl('modal-info');
+        },
+
+        openJoinModal: function () {
+          var inp = $('join-code-input');
+          if (inp) inp.value = '';
+          showEl('modal-join-code');
+          setTimeout(function () {
+            if (inp) inp.focus();
+          }, 50);
+        },
+
+        submitJoinCode: function () {
+          var inp = $('join-code-input');
+          var code = inp ? inp.value.trim().toUpperCase() : '';
+          if (!code) {
+            showToast('Masukkan kode bergabung');
+            if (inp) inp.focus();
+            return;
+          }
+          hideEl('modal-join-code');
+          launchExam(buildBuiltInExam(code), 'Kode Ujian: ' + code, false);
+        },
+
+        openHistory: function () {
+          renderHistory();
+          showEl('screen-riwayat');
+        },
+
+        openHistoryIndex: openHistoryIndex,
+        inspectHistoryIndex: inspectHistoryIndex,
+
+        openSelectedHistory: function () {
+          if (selectedHistoryIndex >= 0) openHistoryIndex(selectedHistoryIndex);
+        },
+
+        deleteSelectedHistory: function () {
+          if (selectedHistoryIndex < 0) return;
+          var list = getHistory();
+          list.splice(selectedHistoryIndex, 1);
+          setHistory(list);
+          selectedHistoryIndex = -1;
+          hideEl('modal-history-detail');
+          renderHistory();
+          showToast('Riwayat dihapus');
+        },
+
+        askClearHistory: function () {
+          if (!getHistory().length) {
+            showToast('Riwayat sudah kosong');
+            return;
+          }
+          showEl('modal-confirm-clear');
+        },
+
+        confirmClearHistory: function () {
+          setHistory([]);
+          hideEl('modal-confirm-clear');
+          renderHistory();
+          showToast('Semua riwayat dihapus');
+        },
+
+        openQrMaker: function () {
+          var mainInp = $('url-input');
+          var qrInp = $('qr-maker-input');
+          if (qrInp && mainInp) qrInp.value = mainInp.value.trim();
+          hideEl('generated-qr-box');
+          showEl('screen-buatqr');
+          setTimeout(function () {
+            if (qrInp) qrInp.focus();
+          }, 50);
+        },
+
+        generateQr: function () {
+          var qrInp = $('qr-maker-input');
+          var raw = qrInp ? qrInp.value.trim() : '';
+          if (!raw) {
+            showToast('Masukkan URL ujian terlebih dahulu');
+            if (qrInp) qrInp.focus();
+            return;
+          }
+          var normalized = normalizeUrl(raw);
+          if (!normalized) {
+            showToast('Format URL tidak valid');
+            if (qrInp) qrInp.focus();
+            return;
+          }
+          var payload = encodeRiyuQr(normalized);
+          drawQrCanvas($('qr-output-canvas'), payload);
+          var lbl = $('generated-qr-label');
+          if (lbl) lbl.textContent = normalized;
+          showEl('generated-qr-box');
+          showToast('QR Khusus Riyu Exambro dibuat');
+        },
+
+        downloadQr: function () {
+          var canvas = $('qr-output-canvas');
+          if (!canvas) return;
+          var href = canvas.toDataURL('image/png');
+          var a = document.createElement('a');
+          a.href = href;
+          a.download = 'QR-Riyu-Exambro.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Mengunduh gambar QR...');
+        },
+
+        openScanner: function () {
+          startCamera(currentFacingMode);
+        },
+
+        retryCamera: function () {
+          startCamera(currentFacingMode);
+        },
+
+        switchCamera: function () {
+          currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+          startCamera(currentFacingMode);
+        },
+
+        toggleFlash: async function () {
+          var flashBtn = $('btn-toggle-flash');
+          if (currentFacingMode === 'user' || (flashBtn && flashBtn.disabled)) {
+            showToast('Flash tidak tersedia pada kamera depan');
+            return;
+          }
+          if (!activeStream) return;
+          var track = activeStream.getVideoTracks()[0];
+          if (!track) return;
+          var next = !isFlashOn;
+          try {
+            await track.applyConstraints({ advanced: [{ torch: next }] });
+            setFlashState(next);
+            showToast(next ? 'Flash dinyalakan' : 'Flash dimatikan');
+          } catch (e) {
+            showToast('Kamera ini tidak mendukung lampu flash');
+          }
+        },
+
+        pickQrGallery: function () {
+          var picker = $('qr-gallery-input');
+          if (!picker) return;
+          picker.value = '';
+          picker.click();
+        },
+
+        closeScanner: closeScanner,
+
+        askExitExam: function () {
+          showEl('modal-exit-exam');
+        },
+
+        confirmExitExam: confirmExitExam,
+
+        openExternalTab: function () {
+          if (currentExternalUrl) {
+            window.open(currentExternalUrl, '_blank', 'noopener,noreferrer');
+          }
+        },
+
+        finishAd: finishAd,
+        toggleAdMute: toggleAdMute,
+
+        pickAdFile: function () {
+          var picker = $('ad-file-picker');
+          if (!picker) return;
+          picker.value = '';
+          picker.click();
+        }
+      };
+
+      /* -------------------- INISIALISASI DOM -------------------- */
+      function initDomBindings() {
+        initBatteryMonitor();
+
+        var urlInp = $('url-input');
+        if (urlInp) {
+          urlInp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              accessUrl();
+            }
+          });
+        }
+
+        var codeInp = $('join-code-input');
+        if (codeInp) {
+          codeInp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              window.RiyuApp.submitJoinCode();
+            }
+          });
+        }
+
+        var qrGalleryInp = $('qr-gallery-input');
+        if (qrGalleryInp) {
+          qrGalleryInp.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              var img = new Image();
+              img.onload = function () {
+                if (typeof window.jsQR !== 'function') {
+                  showToast('Pemindai gambar membutuhkan koneksi internet');
+                  return;
+                }
+                var canvas = $('qr-scan-canvas');
+                var ctx = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                var data = ctx.getImageData(0, 0, img.width, img.height);
+                var code = window.jsQR(data.data, img.width, img.height);
+                if (code && code.data) {
+                  onQrDetected(code.data);
+                } else {
+                  showToast('QR-Code tidak ditemukan pada gambar');
+                }
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        var adFilePicker = $('ad-file-picker');
+        if (adFilePicker) {
+          adFilePicker.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var objUrl = URL.createObjectURL(file);
+            var isVideo = file.type.indexOf('video/') === 0;
+            customAdUrls[activeAdIndex] = { url: objUrl, isVideo: isVideo };
+            clearInterval(adSceneInterval);
+            stopAdAudio();
+            var stage = $('ad-stage');
+            if (stage) {
+              if (isVideo) {
+                stage.innerHTML = '<video class="ad-custom-media" src="' + objUrl + '" autoplay playsinline></video>';
+                var vidEl = stage.querySelector('video');
+                if (vidEl) {
+                  vidEl.muted = isAdMuted;
+                  vidEl.volume = 1.0;
+                  vidEl.play().catch(function () {});
+                }
+              } else {
+                stage.innerHTML = '<img class="ad-custom-media" src="' + objUrl + '" alt="Iklan Kustom" />';
+                var currentAd = AD_PLAYLIST[activeAdIndex];
+                if (currentAd) {
+                  startAdJingle(currentAd.id);
+                  speakAdNarration(currentAd.narration);
+                }
+              }
+            }
+            showToast('File iklan slot ' + (activeAdIndex + 1) + ' diperbarui');
+          });
+        }
+
+        // Muat jsQR secara non-blocking setelah UI siap
+        try {
+          var s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+          s.async = true;
+          s.onerror = function () {};
+          document.body.appendChild(s);
+        } catch (e) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDomBindings);
+      } else {
+        initDomBindings();
+      }
+    })();
+  </script>
+</body>
+</html>
